@@ -3,10 +3,10 @@ package projects
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-pm-kit/pkg/projects"
 	pkgrender "github.com/srz-zumix/gh-pm-kit/pkg/render"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
@@ -16,9 +16,7 @@ func NewStatsCmd() *cobra.Command {
 	var ownerFlag string
 	var includeArchived bool
 	var groupBy string
-	opts := struct {
-		Exporter cmdutil.Exporter
-	}{}
+	var output render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "stats <number|URL>",
@@ -59,7 +57,7 @@ func NewStatsCmd() *cobra.Command {
 				return fmt.Errorf("failed to calculate statistics for project #%d of '%s': %w", number, repo.Owner, err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(output)
 			return pkgrender.RenderProjectStats(renderer, report)
 		},
 	}
@@ -68,6 +66,6 @@ func NewStatsCmd() *cobra.Command {
 	f.StringVarP(&ownerFlag, "owner", "o", "", "Owner in the format '[HOST/]OWNER' (defaults to current repository owner)")
 	f.BoolVar(&includeArchived, "include-archived", false, "Include archived items in the statistics")
 	f.StringVar(&groupBy, "group-by", "", "Custom field name to break items down by")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &output)
 	return cmd
 }

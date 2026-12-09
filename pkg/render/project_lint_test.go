@@ -120,4 +120,21 @@ func TestProjectLintItemLabelTruncationAcrossRenderers(t *testing.T) {
 	if !strings.Contains(markdown.String(), "#7 "+longTitle) {
 		t.Errorf("Markdown output should retain the full title\n%s", markdown.String())
 	}
+
+	report.Title = "Roadmap\r\n<!--"
+	r = ghrender.NewStringRenderer(nil)
+	r.Renderer.Markdown = true
+	if err := RenderProjectLint(&r.Renderer, report); err != nil {
+		t.Fatal(err)
+	}
+	out := r.Stdout.String()
+	for _, want := range []string{
+		"## #1 octo Roadmap \\<!--\n\n|",
+		longTitle,
+		"\n\n1 error(s), 0 warning(s), 0 info(s)\n",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("Markdown output does not contain %q\n%s", want, out)
+		}
+	}
 }

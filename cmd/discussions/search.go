@@ -7,17 +7,14 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type SearchOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewSearchCmd() *cobra.Command {
-	opts := &SearchOptions{}
+	var output render.RendererOptions
 	var colorFlag string
 	var repo string
 	var owner string
@@ -46,8 +43,10 @@ func NewSearchCmd() *cobra.Command {
 			if err != nil {
 				return fmt.Errorf("failed to search discussions: %w", err)
 			}
-			renderer := render.NewRenderer(opts.Exporter)
-			renderer.SetColor(colorFlag)
+			renderer := render.NewRenderer(output)
+			if !renderer.Markdown {
+				renderer.SetColor(colorFlag)
+			}
 			headers := []string(nil)
 			if repository.Name == "" {
 				headers = []string{"REPOSITORY", "NUMBER", "TITLE", "AUTHOR", "CATEGORY", "LABELS"}
@@ -60,6 +59,6 @@ func NewSearchCmd() *cobra.Command {
 	f.StringVarP(&repo, "repo", "R", "", "Repository in the format '[HOST/]OWNER/REPO'. Defaults to the current repository.")
 	f.StringVar(&owner, "owner", "", "Owner in the format '[HOST/]OWNER'. If set without --repo, searches across all repositories owned by the owner.")
 	f.StringSliceVarP(&labels, "label", "l", []string{}, "Filter discussions by labels")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &output)
 	return cmd
 }

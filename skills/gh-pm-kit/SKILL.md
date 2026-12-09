@@ -74,7 +74,7 @@ The following flags are available on commands that produce output:
 
 | Flag | Default | Description |
 | --- | --- | --- |
-| `--format string` | | Output format: `json` |
+| `--format string` | text | Output format: `json`, `markdown`, or `md` |
 | `-q, --jq expression` | | Filter JSON output using a jq expression |
 | `-t, --template string` | | Format JSON output using a Go template |
 
@@ -111,7 +111,7 @@ gh pm-kit discussions list --format json --jq '.[].title'
 | --- | --- | --- |
 | `--color string` | `auto` | Use color in output: `always\|never\|auto` |
 | `-R, --repo string` | current repo | Repository in the format `[HOST/]OWNER/REPO` |
-| `--format string` | | Output format: `json` |
+| `--format string` | text | Output format: `json`, `markdown`, or `md` |
 | `-q, --jq expression` | | Filter JSON output using a jq expression |
 | `-t, --template string` | | Format JSON output using a Go template |
 
@@ -140,7 +140,7 @@ gh pm-kit discussions repos --owner my-org --format json
 | --- | --- | --- |
 | `--all` | `false` | List all repositories, including those without Discussions enabled |
 | `--color string` | `auto` | Use color in output: `always\|never\|auto` |
-| `--format string` | | Output format: `json` |
+| `--format string` | text | Output format: `json`, `markdown`, or `md` |
 | `-q, --jq expression` | | Filter JSON output using a jq expression |
 | `-t, --template string` | | Format JSON output using a Go template |
 | `--owner string` | current owner | Owner in the format `[HOST/]OWNER` |
@@ -179,7 +179,7 @@ gh pm-kit discussions search "question" --format json
 | `--owner string` | current owner | Owner in the format `[HOST/]OWNER`; searches across all repositories owned by the owner when `--repo` is not set |
 | `-l, --label strings` | | Filter discussions by labels (repeatable) |
 | `--color string` | `auto` | Use color in output: `always\|never\|auto` |
-| `--format string` | | Output format: `json` |
+| `--format string` | text | Output format: `json`, `markdown`, or `md` |
 | `-q, --jq expression` | | Filter JSON output using a jq expression |
 | `-t, --template string` | | Format JSON output using a Go template |
 
@@ -244,7 +244,7 @@ gh pm-kit discussions migrate --dst dest-owner/dest-repo --read-only
 | `--no-reactions` | `false` | Do not embed reaction summaries into migrated discussion and comment bodies |
 | `--interval duration` | `1s` | Wait time before each content-creating request (discussion, comment, reply) to avoid GitHub's secondary rate limit; set to `0` to disable |
 | `--color string` | `auto` | Use color in output: `always\|never\|auto` |
-| `--format string` | | Output format: `json` |
+| `--format string` | text | Output format: `json`, `markdown`, or `md` |
 | `-q, --jq expression` | | Filter JSON output using a jq expression |
 | `-t, --template string` | | Format JSON output using a Go template |
 
@@ -280,7 +280,7 @@ gh pm-kit projects list --format json --jq '.[].number'
 | Flag | Default | Description |
 | --- | --- | --- |
 | `-o, --owner string` | current owner | Owner in the format `[HOST/]OWNER` |
-| `--format string` | | Output format: `json` |
+| `--format string` | text | Output format: `json`, `markdown`, or `md` |
 | `-q, --jq expression` | | Filter JSON output using a jq expression |
 | `-t, --template string` | | Format JSON output using a Go template |
 
@@ -314,7 +314,7 @@ gh pm-kit projects field list 1 --owner my-org --format json \
 | --- | --- | --- |
 | `-o, --owner string` | current owner | Owner in the format `[HOST/]OWNER` |
 | `--show-options` | `false` | Expand select options and iterations onto individual rows |
-| `--format string` | | Output format: `json` |
+| `--format string` | text | Output format: `json`, `markdown`, or `md` |
 | `-q, --jq expression` | | Filter JSON output using a jq expression |
 | `-t, --template string` | | Format JSON output using a Go template |
 
@@ -363,7 +363,7 @@ gh pm-kit projects item list 1 --format json --jq '.[].title'
 | `-o, --owner string` | current owner | Owner in the format `[HOST/]OWNER` |
 | `--field strings` | `TYPE,NUMBER,TITLE,URL` | Built-in fields to display: `ID\|TYPE\|NUMBER\|TITLE\|AUTHOR\|URL\|ARCHIVED\|STATE\|REPOSITORY\|ASSIGNEES\|LABELS\|MILESTONE\|CREATED_AT\|UPDATED_AT\|CLOSED_AT` |
 | `--custom-field strings` | | Custom field names to display (any ProjectV2 custom field name) |
-| `--format string` | | Output format: `json` |
+| `--format string` | text | Output format: `json`, `markdown`, or `md` |
 | `-q, --jq expression` | | Filter JSON output using a jq expression |
 | `-t, --template string` | | Format JSON output using a Go template |
 
@@ -395,7 +395,7 @@ gh pm-kit projects status list 1 --owner my-org --format json --jq '.[].Body'
 | Flag | Default | Description |
 | --- | --- | --- |
 | `-o, --owner string` | current owner | Owner in the format `[HOST/]OWNER` |
-| `--format string` | | Output format: `json` |
+| `--format string` | text | Output format: `json`, `markdown`, or `md` |
 | `-q, --jq expression` | | Filter JSON output using a jq expression |
 | `-t, --template string` | | Format JSON output using a Go template |
 
@@ -429,7 +429,7 @@ gh pm-kit projects view list 1 --owner my-org --format json \
 | --- | --- | --- |
 | `-o, --owner string` | current owner | Owner in the format `[HOST/]OWNER` |
 | `--field strings` | `NUMBER,NAME,LAYOUT,FILTER,GROUPBY,SORTBY` | Fields to display: `ID\|NUMBER\|NAME\|LAYOUT\|FILTER\|GROUPBY\|VERTICALGROUPBY\|SORTBY\|VISIBLEFIELDS` |
-| `--format string` | | Output format: `json` |
+| `--format string` | text | Output format: `json`, `markdown`, or `md` |
 | `-q, --jq expression` | | Filter JSON output using a jq expression |
 | `-t, --template string` | | Format JSON output using a Go template |
 
@@ -482,7 +482,7 @@ gh pm-kit projects diff 1 2 --src src-owner --dst dst-owner --format json
 | `-s, --src string` | current owner | Source owner in the format `[HOST/]OWNER` |
 | `-d, --dst string` | | Destination owner in the format `[HOST/]OWNER` (required unless a destination URL is given) |
 | `--color string` | `auto` | Colorize output: `always\|never\|auto` |
-| `--format string` | | Output format: `json` |
+| `--format string` | text | Output format: `json`, `markdown`, or `md` |
 | `-q, --jq expression` | | Filter JSON output using a jq expression |
 | `-t, --template string` | | Format JSON output using a Go template |
 
@@ -573,9 +573,9 @@ gh pm-kit projects lint 1 --exit-zero --format json \
 | `--fail-on string` | `error` | Lowest severity that makes the command exit non-zero: `error\|warning\|info` |
 | `--exit-zero` | `false` | Always exit with code 0, even when findings are reported |
 | `--annotate` | `false` | Report every finding as a GitHub Actions workflow annotation |
-| `--summary-markdown string` | | Append a Markdown report to the given file (`-` for stdout, or stderr while an export format is active), e.g. `"$GITHUB_STEP_SUMMARY"` |
+| `--summary-markdown string` | | Append a Markdown report to the given file (`-` for stdout, or stderr when `--format` is set), e.g. `"$GITHUB_STEP_SUMMARY"` |
 | `--color string` | `auto` | Colorize output: `always\|never\|auto` |
-| `--format string` | | Output format: `json` |
+| `--format string` | text | Output format: `json`, `markdown`, or `md` |
 | `-q, --jq expression` | | Filter JSON output using a jq expression |
 | `-t, --template string` | | Format JSON output using a Go template |
 
@@ -729,7 +729,7 @@ gh pm-kit projects stats 1 --format json --jq '.fields[] | "\(.name): \(.complet
 | `-o, --owner string` | current owner | Owner in the format `[HOST/]OWNER` |
 | `--include-archived` | `false` | Include archived items in the statistics |
 | `--group-by string` | | Custom field name to break items down by |
-| `--format string` | | Output format: `json` |
+| `--format string` | text | Output format: `json`, `markdown`, or `md` |
 | `-q, --jq expression` | | Filter JSON output using a jq expression |
 | `-t, --template string` | | Format JSON output using a Go template |
 
@@ -766,7 +766,7 @@ gh pm-kit projects v1 list --format json
 | --- | --- | --- |
 | `-o, --owner string` | current owner | Source owner in the format `[HOST/]OWNER` |
 | `-R, --repo string` | | Repository in the format `[HOST/]OWNER/REPO`; lists repository-scoped classic projects |
-| `--format string` | | Output format: `json` |
+| `--format string` | text | Output format: `json`, `markdown`, or `md` |
 | `-q, --jq expression` | | Filter JSON output using a jq expression |
 | `-t, --template string` | | Format JSON output using a Go template |
 
@@ -804,7 +804,7 @@ gh pm-kit projects v1 columns list 1 --format json
 | --- | --- | --- |
 | `-o, --owner string` | current owner | Owner in the format `[HOST/]OWNER` |
 | `-R, --repo string` | | Repository in the format `[HOST/]OWNER/REPO`; for repository-scoped projects |
-| `--format string` | | Output format: `json` |
+| `--format string` | text | Output format: `json`, `markdown`, or `md` |
 | `-q, --jq expression` | | Filter JSON output using a jq expression |
 | `-t, --template string` | | Format JSON output using a Go template |
 
@@ -844,7 +844,7 @@ gh pm-kit projects v1 cards list 1 "Backlog" --format json
 | --- | --- | --- |
 | `-o, --owner string` | current owner | Owner in the format `[HOST/]OWNER`; used with the two-argument form |
 | `-R, --repo string` | | Repository in the format `[HOST/]OWNER/REPO`; for repository-scoped projects |
-| `--format string` | | Output format: `json` |
+| `--format string` | text | Output format: `json`, `markdown`, or `md` |
 | `-q, --jq expression` | | Filter JSON output using a jq expression |
 | `-t, --template string` | | Format JSON output using a Go template |
 
@@ -1046,7 +1046,7 @@ jobs:
           GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
 ```
 
-Annotations are written to stdout, or to stderr when `--format` is used, so the exported data
+Annotations are written to stdout, or to stderr when `--format` is used, so the formatted output
 stays parsable.
 
 ### Post the lint report to a pull request
@@ -1092,6 +1092,16 @@ When a marker is found in the destination:
 ---
 
 ## Output Formatting
+
+### Markdown Output
+
+Use `--format markdown` or `--format md` to output Markdown without terminal colors.
+Omit `--format` for the default text output. `--jq` and `--template` require `--format json`.
+
+```sh
+gh pm-kit projects item list 1 --format markdown
+gh pm-kit projects diff 1 2 --src src-owner --dst dst-owner --format md
+```
 
 ### JSON Output
 

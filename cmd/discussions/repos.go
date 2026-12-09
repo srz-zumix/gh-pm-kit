@@ -6,17 +6,14 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type ReposOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewReposCmd() *cobra.Command {
-	opts := &ReposOptions{}
+	var output render.RendererOptions
 	var colorFlag string
 	var owner string
 	var all bool
@@ -42,8 +39,10 @@ func NewReposCmd() *cobra.Command {
 			if !all {
 				repos = gh.FilterRepositoriesWithDiscussions(repos)
 			}
-			renderer := render.NewRenderer(opts.Exporter)
-			renderer.SetColor(colorFlag)
+			renderer := render.NewRenderer(output)
+			if !renderer.Markdown {
+				renderer.SetColor(colorFlag)
+			}
 			return renderer.RenderRepository(repos, []string{"REPOSITORY", "VISIBILITY", "DISCUSSIONS"})
 		},
 	}
@@ -51,6 +50,6 @@ func NewReposCmd() *cobra.Command {
 	cmdutil.StringEnumFlag(cmd, &colorFlag, "color", "", render.ColorFlagAuto, render.ColorFlags, "Use color in output")
 	f.StringVar(&owner, "owner", "", "Owner in the format '[HOST/]OWNER'. Defaults to the owner of the current repository.")
 	f.BoolVar(&all, "all", false, "List all repositories, including those without Discussions enabled")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &output)
 	return cmd
 }

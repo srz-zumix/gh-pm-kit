@@ -8,6 +8,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-pm-kit/pkg/projects"
 	pkgrender "github.com/srz-zumix/gh-pm-kit/pkg/render"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
@@ -18,9 +19,7 @@ func NewDiffCmd() *cobra.Command {
 	var srcOwnerFlag string
 	var dstOwnerFlag string
 	var colorFlag string
-	opts := struct {
-		Exporter cmdutil.Exporter
-	}{}
+	var output render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "diff <src-number|src-URL> <dst-number|dst-URL>",
@@ -86,7 +85,7 @@ func NewDiffCmd() *cobra.Command {
 				return fmt.Errorf("failed to diff projects: %w", err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(output)
 			renderer.SetColor(colorFlag)
 			return pkgrender.RenderProjectDiff(renderer, report)
 		},
@@ -96,6 +95,6 @@ func NewDiffCmd() *cobra.Command {
 	f.StringVarP(&srcOwnerFlag, "src", "s", "", "Source owner in the format '[HOST/]OWNER' (defaults to current repository owner)")
 	f.StringVarP(&dstOwnerFlag, "dst", "d", "", "Destination owner in the format '[HOST/]OWNER' (required unless a destination URL is given)")
 	cmdutil.StringEnumFlag(cmd, &colorFlag, "color", "", render.ColorFlagAuto, render.ColorFlags, "Colorize output")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &output)
 	return cmd
 }

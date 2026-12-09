@@ -43,18 +43,22 @@ func RenderProjectLint(r *ghrender.Renderer, report *ProjectLintReport) error {
 		return r.RenderExportedData(report)
 	}
 
-	r.WriteLine(fmt.Sprintf("%s %s", report.Label, report.Title))
+	writeProjectReportHeading(r, report.Label, report.Title)
 	if len(report.Findings) == 0 {
 		r.WriteLine("No findings.")
 		return nil
 	}
 
+	maxTitle := 40
+	if r.Markdown {
+		maxTitle = 0
+	}
 	table := r.NewTableWriter([]string{"SEVERITY", "RULE", "ITEM", "MESSAGE"})
 	for _, f := range report.Findings {
 		table.Append([]string{
-			projectLintSeverityLabel(f.Severity, r.Color),
+			projectLintSeverityLabel(f.Severity, r.Color && !r.Markdown),
 			f.RuleID + " " + f.RuleName,
-			projectLintItemLabel(f, 40),
+			projectLintItemLabel(f, maxTitle),
 			f.Message,
 		})
 	}
@@ -64,6 +68,14 @@ func RenderProjectLint(r *ghrender.Renderer, report *ProjectLintReport) error {
 
 	r.WriteLine(projectLintSummaryLine(report.Summary))
 	return nil
+}
+
+func writeProjectReportHeading(r *ghrender.Renderer, label, title string) {
+	heading := label + " " + title
+	if r.Markdown {
+		heading = "## " + escapeMarkdownHeading(heading)
+	}
+	r.WriteLine(heading)
 }
 
 func projectLintSeverityLabel(severity string, colorize bool) string {
