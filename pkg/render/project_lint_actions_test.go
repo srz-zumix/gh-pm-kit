@@ -64,7 +64,7 @@ func TestRenderProjectLintMarkdown(t *testing.T) {
 
 	out := buf.String()
 	for _, want := range []string{
-		"## Project lint: #1 octo Roadmap",
+		"## Project lint: \\#1 octo Roadmap",
 		"1 error(s), 1 warning(s), 1 info(s)",
 		"| Severity | Rule | Item | Message |",
 		"| ERROR | PM010 closed-issue-not-done | [#2 Closed \\| working](https://github.com/octo/repo/issues/2) |",
@@ -100,7 +100,7 @@ func TestRenderProjectLintMarkdownEscapesHeading(t *testing.T) {
 		t.Fatalf("RenderProjectLintMarkdown returned error: %v", err)
 	}
 	out := buf.String()
-	wantHeading := "## Project lint: #1 octo a\\*b\\_c\\`d\\~e\\<f\\>g\\|h\\[i\\] second # line\n"
+	wantHeading := "## Project lint: \\#1 octo a\\*b\\_c\\`d\\~e\\<f\\>g\\|h\\[i\\] second \\# line\n"
 	if !strings.Contains(out, wantHeading) {
 		t.Errorf("heading not escaped as expected\nwant substring: %q\ngot:\n%s", wantHeading, out)
 	}
@@ -165,7 +165,7 @@ func TestRenderProjectLintMarkdownEscapesInlineMarkers(t *testing.T) {
 	out := buf.String()
 	for _, want := range []string{
 		// Link label: emphasis and raw HTML markers escaped.
-		`[#2 \*urgent\* \<details\>](https://github.com/octo/repo/issues/2)`,
+		`[#2 \*urgent\* \<details>](https://github.com/octo/repo/issues/2)`,
 		// Plain message cells: code span, emphasis, and strikethrough markers escaped.
 		"see \\`code\\`",
 		`\_name\_ \~old\~`,
@@ -187,7 +187,7 @@ func TestWriteProjectLintMarkdown(t *testing.T) {
 		if err := WriteProjectLintMarkdown("-", &buf, report); err != nil {
 			t.Fatalf("WriteProjectLintMarkdown returned error: %v", err)
 		}
-		if !strings.Contains(buf.String(), "## Project lint: #1 octo Roadmap") {
+		if !strings.Contains(buf.String(), "## Project lint: \\#1 octo Roadmap") {
 			t.Errorf("writer did not receive the report\n%s", buf.String())
 		}
 	})
@@ -204,7 +204,7 @@ func TestWriteProjectLintMarkdown(t *testing.T) {
 		if err != nil {
 			t.Fatalf("ReadFile returned error: %v", err)
 		}
-		if n := strings.Count(string(data), "## Project lint: #1 octo Roadmap"); n != 2 {
+		if n := strings.Count(string(data), "## Project lint: \\#1 octo Roadmap"); n != 2 {
 			t.Errorf("expected the report to be appended twice, got %d\n%s", n, data)
 		}
 	})

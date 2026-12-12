@@ -129,7 +129,7 @@ func TestProjectLintItemLabelTruncationAcrossRenderers(t *testing.T) {
 	}
 	out := r.Stdout.String()
 	for _, want := range []string{
-		"## #1 octo Roadmap \\<!--\n\n|",
+		"## \\#1 octo Roadmap \\<\\!\\-\\-\n\n|",
 		longTitle,
 		"\n\n1 error(s), 0 warning(s), 0 info(s)\n",
 	} {

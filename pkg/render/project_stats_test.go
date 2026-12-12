@@ -80,8 +80,8 @@ func TestRenderProjectStatsMarkdown(t *testing.T) {
 	}
 	out := r.Stdout.String()
 	for _, want := range []string{
-		"## #1 octo Roadmap \\<!--\n\nSummary\n\n|",
-		"\n\nGrouped by \"Team \\<name\\>\"\n\n|",
+		"## \\#1 octo Roadmap \\<\\!\\-\\-\n\nSummary\n\n|",
+		"\n\nGrouped by \\\"Team \\<name\\>\\\"\n\n|",
 		`A \| B`,
 	} {
 		if !strings.Contains(out, want) {

@@ -73,7 +73,7 @@ func RenderProjectLint(r *ghrender.Renderer, report *ProjectLintReport) error {
 func writeProjectReportHeading(r *ghrender.Renderer, label, title string) {
 	heading := label + " " + title
 	if r.Markdown {
-		heading = "## " + escapeMarkdownHeading(heading)
+		heading = "## " + ghrender.EscapeMarkdownText(heading)
 	}
 	r.WriteLine(heading)
 }

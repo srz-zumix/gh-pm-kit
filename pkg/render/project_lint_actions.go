@@ -5,6 +5,8 @@ import (
 	"io"
 	"os"
 	"strings"
+
+	ghrender "github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 // projectLintAnnotationLevels maps a lint severity to a GitHub Actions annotation level.
@@ -50,7 +52,7 @@ func projectLintAnnotationMessage(f ProjectLintFinding) string {
 // RenderProjectLintMarkdown writes a Markdown report suitable for GITHUB_STEP_SUMMARY.
 func RenderProjectLintMarkdown(w io.Writer, report *ProjectLintReport) error {
 	var b strings.Builder
-	fmt.Fprintf(&b, "## Project lint: %s %s\n\n", escapeMarkdownHeading(report.Label), escapeMarkdownHeading(report.Title))
+	fmt.Fprintf(&b, "## Project lint: %s %s\n\n", ghrender.EscapeMarkdownText(report.Label), ghrender.EscapeMarkdownText(report.Title))
 	fmt.Fprintf(&b, "%s\n\n", projectLintSummaryLine(report.Summary))
 
 	if len(report.Findings) == 0 {
@@ -61,9 +63,9 @@ func RenderProjectLintMarkdown(w io.Writer, report *ProjectLintReport) error {
 		for _, f := range report.Findings {
 			fmt.Fprintf(&b, "| %s | %s | %s | %s |\n",
 				strings.ToUpper(f.Severity),
-				escapeMarkdownCell(f.RuleID+" "+f.RuleName),
+				ghrender.EscapeMarkdownTableCell(f.RuleID+" "+f.RuleName),
 				projectLintMarkdownItem(f),
-				escapeMarkdownCell(f.Message))
+				ghrender.EscapeMarkdownTableCell(f.Message))
 		}
 	}
 
@@ -72,54 +74,11 @@ func RenderProjectLintMarkdown(w io.Writer, report *ProjectLintReport) error {
 }
 
 func projectLintMarkdownItem(f ProjectLintFinding) string {
-	label := escapeMarkdownCell(projectLintItemLabel(f, 0))
+	label := ghrender.EscapeMarkdownTableCell(projectLintItemLabel(f, 0))
 	if f.ItemURL == "" {
 		return label
 	}
 	return "[" + label + "](" + f.ItemURL + ")"
-}
-
-// markdownInlinePunctuation lists the CommonMark/GFM inline markers that are backslash-escaped so
-// user-controlled project text renders literally instead of as emphasis, code, links, raw HTML,
-// strikethrough, or table pipes. Backslash is listed first so literal backslashes are escaped
-// without touching the backslashes the later rules insert (strings.NewReplacer does a single pass
-// over the input and never re-scans its own output). The cell and heading escapers share this list
-// so they cannot drift apart; they only differ in how line breaks are folded.
-var markdownInlinePunctuation = []string{
-	"\\", "\\\\",
-	"`", "\\`",
-	"*", "\\*",
-	"_", "\\_",
-	"[", "\\[",
-	"]", "\\]",
-	"<", "\\<",
-	">", "\\>",
-	"~", "\\~",
-	"|", "\\|",
-}
-
-// markdownCellEscaper escapes inline punctuation and folds CR/LF into a single <br> so multi-line
-// values stay inside one Markdown table cell ("\r\n" precedes "\r"/"\n" to collapse CRLF once).
-var markdownCellEscaper = strings.NewReplacer(append(append([]string{}, markdownInlinePunctuation...),
-	"\r\n", "<br>",
-	"\n", "<br>",
-	"\r", "<br>",
-)...)
-
-func escapeMarkdownCell(s string) string {
-	return markdownCellEscaper.Replace(s)
-}
-
-// markdownHeadingEscaper escapes inline punctuation and folds CR/LF into spaces so user-controlled
-// project metadata cannot break out of the single-line Markdown heading.
-var markdownHeadingEscaper = strings.NewReplacer(append(append([]string{}, markdownInlinePunctuation...),
-	"\r\n", " ",
-	"\r", " ",
-	"\n", " ",
-)...)
-
-func escapeMarkdownHeading(s string) string {
-	return markdownHeadingEscaper.Replace(s)
 }
 
 // WriteProjectLintMarkdown appends the Markdown report to path, creating it if necessary, or writes

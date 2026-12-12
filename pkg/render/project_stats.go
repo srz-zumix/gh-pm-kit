@@ -184,7 +184,7 @@ func renderProjectGroupStats(r *ghrender.Renderer, groupBy string, groups []Proj
 	r.WriteLine("")
 	heading := fmt.Sprintf("Grouped by %q", groupBy)
 	if r.Markdown {
-		heading = escapeMarkdownHeading(heading)
+		heading = ghrender.EscapeMarkdownText(heading)
 	}
 	r.WriteLine(heading)
 	if len(groups) == 0 {
