@@ -6,17 +6,14 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type ListOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewListCmd() *cobra.Command {
-	opts := &ListOptions{}
+	var output render.RendererOptions
 	var colorFlag string
 	var repo string
 	cmd := &cobra.Command{
@@ -38,14 +35,16 @@ func NewListCmd() *cobra.Command {
 			if err != nil {
 				return fmt.Errorf("failed to list discussions: %w", err)
 			}
-			renderer := render.NewRenderer(opts.Exporter)
-			renderer.SetColor(colorFlag)
+			renderer := render.NewRenderer(output)
+			if !renderer.Markdown {
+				renderer.SetColor(colorFlag)
+			}
 			return renderer.RenderDiscussions(discussions, nil)
 		},
 	}
 	f := cmd.Flags()
 	cmdutil.StringEnumFlag(cmd, &colorFlag, "color", "", render.ColorFlagAuto, render.ColorFlags, "Use color in output")
 	f.StringVarP(&repo, "repo", "R", "", "Repository in the format '[HOST/]OWNER/REPO'. If omitted, defaults to the current repository.")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &output)
 	return cmd
 }

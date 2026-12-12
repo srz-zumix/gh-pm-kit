@@ -10,6 +10,7 @@ import (
 	"github.com/srz-zumix/gh-pm-kit/pkg/projects"
 	"github.com/srz-zumix/gh-pm-kit/pkg/projects/lint"
 	pkgrender "github.com/srz-zumix/gh-pm-kit/pkg/render"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
@@ -24,9 +25,7 @@ func NewLintCmd() *cobra.Command {
 	var annotate bool
 	var summaryMarkdown string
 	var opts lint.Options
-	format := struct {
-		Exporter cmdutil.Exporter
-	}{}
+	var output render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "lint <number|URL>",
@@ -75,14 +74,14 @@ func NewLintCmd() *cobra.Command {
 				return fmt.Errorf("failed to lint project #%d of '%s': %w", number, repo.Owner, err)
 			}
 
-			renderer := render.NewRenderer(format.Exporter)
+			renderer := render.NewRenderer(output)
 			renderer.SetColor(colorFlag)
 			if err := pkgrender.RenderProjectLint(renderer, report); err != nil {
 				return fmt.Errorf("failed to render lint results: %w", err)
 			}
 
 			if annotate {
-				// Keep the exported data stream clean by moving the workflow commands to stderr;
+				// Keep the formatted output stream clean by moving the workflow commands to stderr;
 				// the Actions runner picks them up from either stream.
 				if err := pkgrender.RenderProjectLintAnnotations(lintAuxiliaryOutput(renderer), report); err != nil {
 					return fmt.Errorf("failed to write lint annotations: %w", err)
@@ -116,12 +115,12 @@ func NewLintCmd() *cobra.Command {
 	f.IntVar(&opts.StatusUpdateDays, "status-update-days", lint.DefaultStatusUpdateDays, "Days after which the latest status update is reported as stale (PM004)")
 	f.BoolVar(&exitZero, "exit-zero", false, "Always exit with code 0, even when findings are reported")
 	f.BoolVar(&annotate, "annotate", false, "Report every finding as a GitHub Actions workflow annotation")
-	f.StringVar(&summaryMarkdown, "summary-markdown", "", "Append a Markdown report to the given file ('-' for stdout, or stderr while an export format is active), e.g. \"$GITHUB_STEP_SUMMARY\"")
+	f.StringVar(&summaryMarkdown, "summary-markdown", "", "Append a Markdown report to the given file ('-' for stdout, or stderr when --format is set), e.g. \"$GITHUB_STEP_SUMMARY\"")
 	cmdutil.StringSliceEnumFlag(cmd, &opts.Rules, "rule", "", nil, lint.RuleIDs(), "Rule IDs to run (default: all rules)")
 	cmdutil.StringSliceEnumFlag(cmd, &opts.Ignore, "ignore", "", nil, lint.RuleIDs(), "Rule IDs to skip")
 	cmdutil.StringEnumFlag(cmd, &failOnFlag, "fail-on", "", string(lint.DefaultFailOn), lint.Severities, "Lowest severity that makes the command exit non-zero")
 	cmdutil.StringEnumFlag(cmd, &colorFlag, "color", "", render.ColorFlagAuto, render.ColorFlags, "Colorize output")
-	cmdutil.AddFormatFlags(cmd, &format.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &output)
 	return cmd
 }
 
@@ -196,10 +195,9 @@ func resolveLintOptions(cmd *cobra.Command, configPath, failOn string, flagOpts 
 }
 
 // lintAuxiliaryOutput returns the stream for secondary output (Actions annotations and the
-// Markdown summary written to '-'). When an exporter is active the primary stdout stream
-// carries machine-readable data, so secondary output is routed to stderr to keep it valid.
+// Markdown summary written to '-'). When a format is active, keep stdout dedicated to the report.
 func lintAuxiliaryOutput(renderer *render.Renderer) io.Writer {
-	if renderer.HasExporter() {
+	if renderer.HasExporter() || renderer.Markdown {
 		return renderer.IO.ErrOut
 	}
 	return renderer.IO.Out

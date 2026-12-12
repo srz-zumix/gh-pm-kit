@@ -3,6 +3,8 @@ package render
 
 import (
 	"fmt"
+	"io"
+	"strings"
 
 	"github.com/fatih/color"
 	ghrender "github.com/srz-zumix/go-gh-extension/pkg/render"
@@ -76,14 +78,46 @@ func RenderProjectDiff(r *ghrender.Renderer, report *ProjectDiffReport) error {
 		return nil
 	}
 
+	if r.Markdown {
+		var diff strings.Builder
+		writeProjectDiff(report, false, func(line string) {
+			diff.WriteString(line)
+			diff.WriteByte('\n')
+		})
+		return writeMarkdownDiff(r.IO.Out, diff.String())
+	}
+	writeProjectDiff(report, r.Color, r.WriteLine)
+	return nil
+}
+
+func writeMarkdownDiff(w io.Writer, diff string) error {
+	fenceLen, run := 3, 0
+	for _, c := range diff {
+		if c == '`' {
+			run++
+			fenceLen = max(fenceLen, run+1)
+		} else {
+			run = 0
+		}
+	}
+	fence := strings.Repeat("`", fenceLen)
+	block := fence + "diff\n" + diff + fence + "\n"
+	n, err := io.WriteString(w, block)
+	if err == nil && n < len(block) {
+		return io.ErrShortWrite
+	}
+	return err
+}
+
+func writeProjectDiff(report *ProjectDiffReport, colorEnabled bool, writeLine func(string)) {
 	minus := "---"
 	plus := "+++"
-	if r.Color {
+	if colorEnabled {
 		minus = color.RedString("---")
 		plus = color.GreenString("+++")
 	}
-	r.WriteLine(fmt.Sprintf("%s %s", minus, report.SrcLabel))
-	r.WriteLine(fmt.Sprintf("%s %s", plus, report.DstLabel))
+	writeLine(fmt.Sprintf("%s %s", minus, report.SrcLabel))
+	writeLine(fmt.Sprintf("%s %s", plus, report.DstLabel))
 
 	// Fields section
 	var fieldDiffs []ProjectFieldDiffEntry
@@ -93,10 +127,10 @@ func RenderProjectDiff(r *ghrender.Renderer, report *ProjectDiffReport) error {
 		}
 	}
 	if len(fieldDiffs) > 0 {
-		r.WriteLine("")
-		r.WriteLine("@@ Fields @@")
+		writeLine("")
+		writeLine("@@ Fields @@")
 		for _, f := range fieldDiffs {
-			r.WriteLine(renderProjectFieldDiff(f, r.Color))
+			writeLine(renderProjectFieldDiff(f, colorEnabled))
 		}
 	}
 
@@ -108,16 +142,14 @@ func RenderProjectDiff(r *ghrender.Renderer, report *ProjectDiffReport) error {
 		}
 	}
 	if len(itemDiffs) > 0 {
-		r.WriteLine("")
-		r.WriteLine("@@ Items @@")
+		writeLine("")
+		writeLine("@@ Items @@")
 		for _, i := range itemDiffs {
-			if line := renderProjectItemDiff(i, r.Color); line != "" {
-				r.WriteLine(line)
+			if line := renderProjectItemDiff(i, colorEnabled); line != "" {
+				writeLine(line)
 			}
 		}
 	}
-
-	return nil
 }
 
 func renderProjectFieldDiff(f ProjectFieldDiffEntry, colorEnabled bool) string {

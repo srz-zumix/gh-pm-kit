@@ -81,7 +81,7 @@ func RenderProjectStats(r *ghrender.Renderer, report *ProjectStatsReport) error 
 		return r.RenderExportedData(report)
 	}
 
-	r.WriteLine(fmt.Sprintf("%s %s", report.Label, report.Title))
+	writeProjectReportHeading(r, report.Label, report.Title)
 
 	if err := renderProjectStatsSummary(r, &report.Summary); err != nil {
 		return err
@@ -182,7 +182,11 @@ func renderProjectGroupStats(r *ghrender.Renderer, groupBy string, groups []Proj
 		return nil
 	}
 	r.WriteLine("")
-	r.WriteLine(fmt.Sprintf("Grouped by %q", groupBy))
+	heading := fmt.Sprintf("Grouped by %q", groupBy)
+	if r.Markdown {
+		heading = ghrender.EscapeMarkdownText(heading)
+	}
+	r.WriteLine(heading)
 	if len(groups) == 0 {
 		r.WriteLine("No items.")
 		return nil

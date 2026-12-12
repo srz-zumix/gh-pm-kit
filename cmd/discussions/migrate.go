@@ -8,17 +8,14 @@ import (
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-pm-kit/pkg/discussions"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type MigrateOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewMigrateCmd() *cobra.Command {
-	opts := &MigrateOptions{}
+	var output render.RendererOptions
 	var colorFlag string
 	var repo string
 	var dstRepo string
@@ -61,8 +58,10 @@ func NewMigrateCmd() *cobra.Command {
 			}
 
 			ctx := cmd.Context()
-			renderer := render.NewRenderer(opts.Exporter)
-			renderer.SetColor(colorFlag)
+			renderer := render.NewRenderer(output)
+			if !renderer.Markdown {
+				renderer.SetColor(colorFlag)
+			}
 
 			if number != "" {
 				discussion, err := discussions.MigrateDiscussion(ctx, srcClient, dstClient, srcRepository, dstRepository, number, migrateOpts)
@@ -96,6 +95,6 @@ func NewMigrateCmd() *cobra.Command {
 	f.BoolVar(&overwrite, "overwrite", false, "Overwrite the contents of a previously migrated discussion when a migration marker is found (independent of title); without this flag, such marked discussions are skipped and unmarked discussions are left untouched (a new discussion is created alongside them)")
 	f.BoolVar(&prune, "prune", false, "Delete ALL discussions matching the source title before migrating (destructive; overrides --overwrite)")
 	_ = cmd.Flags().MarkHidden("prune")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &output)
 	return cmd
 }

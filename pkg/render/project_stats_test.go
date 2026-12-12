@@ -65,3 +65,27 @@ func TestRenderProjectStatsOmitsEmptySections(t *testing.T) {
 		}
 	}
 }
+
+func TestRenderProjectStatsMarkdown(t *testing.T) {
+	r := ghrender.NewStringRenderer(nil)
+	r.Renderer.Markdown = true
+	report := &ProjectStatsReport{
+		Label:   "#1 octo",
+		Title:   "Roadmap\n<!--",
+		GroupBy: "Team <name>",
+		Groups:  []ProjectGroupStats{{Name: "A | B", Count: 1}},
+	}
+	if err := RenderProjectStats(&r.Renderer, report); err != nil {
+		t.Fatal(err)
+	}
+	out := r.Stdout.String()
+	for _, want := range []string{
+		"## \\#1 octo Roadmap \\<\\!\\-\\-\n\nSummary\n\n|",
+		"\n\nGrouped by \\\"Team \\<name\\>\\\"\n\n|",
+		`A \| B`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("Markdown output does not contain %q\n%s", want, out)
+		}
+	}
+}

@@ -7,6 +7,7 @@ import (
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-pm-kit/pkg/projects"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
@@ -16,9 +17,7 @@ func NewListCmd() *cobra.Command {
 	var ownerFlag string
 	var fields []string
 	var customFields []string
-	opts := struct {
-		Exporter cmdutil.Exporter
-	}{}
+	var output render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "list <number|URL>",
@@ -48,7 +47,7 @@ func NewListCmd() *cobra.Command {
 			}
 
 			allFields := append(fields, customFields...)
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(output)
 			return renderer.RenderProjectV2Items(items, allFields)
 		},
 	}
@@ -57,6 +56,6 @@ func NewListCmd() *cobra.Command {
 	f.StringVarP(&ownerFlag, "owner", "o", "", "Owner in the format '[HOST/]OWNER' (defaults to current repository owner)")
 	cmdutil.StringSliceEnumFlag(cmd, &fields, "field", "", nil, render.ProjectV2ItemFields, "Fields to display (default: TYPE,NUMBER,TITLE,URL)")
 	f.StringSliceVar(&customFields, "custom-field", nil, "Custom field names to display (any ProjectV2 custom field name)")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &output)
 	return cmd
 }

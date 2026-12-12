@@ -4,8 +4,8 @@ package projects
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
@@ -14,9 +14,7 @@ import (
 // NewListCmd creates the projects list command.
 func NewListCmd() *cobra.Command {
 	var ownerFlag string
-	opts := struct {
-		Exporter cmdutil.Exporter
-	}{}
+	var output render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "list",
@@ -41,13 +39,13 @@ func NewListCmd() *cobra.Command {
 				return fmt.Errorf("failed to list projects for '%s': %w", repo.Owner, err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(output)
 			return renderer.RenderProjectsV2(projects, nil)
 		},
 	}
 
 	f := cmd.Flags()
 	f.StringVarP(&ownerFlag, "owner", "o", "", "Owner in the format '[HOST/]OWNER' (defaults to current repository owner)")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &output)
 	return cmd
 }
